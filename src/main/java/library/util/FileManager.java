@@ -55,4 +55,40 @@ public class FileManager  {
             System.err.println("eror "+e.getMessage());
         }
     }
+    public static List<String> readBookPages(String filePath, int linesPerPage){
+        List<String> pages = new ArrayList<>();
+        File file = new File(filePath);
+        if (!file.exists()) {
+            pages.add("خطا: فایل کتاب در مسیر مورد نظر یافت نشد.");
+            return pages;
+        }
+        try (BufferedReader br = new BufferedReader(new FileReader(file))){
+            StringBuilder currentPage = new StringBuilder();
+            String line;
+            int lineCount = 0;
+
+            while ((line = br.readLine())!= null){
+                currentPage.append(line).append("\n");
+                lineCount++;
+
+                if(lineCount==linesPerPage){
+                    pages.add(currentPage.toString());
+                    currentPage.setLength(0);
+                    lineCount = 0;
+
+                }
+                if (currentPage.length() > 0) {
+                    pages.add(currentPage.toString());
+                }
+
+            }
+        }catch (IOException e) {
+                pages.clear();
+                pages.add("خطا در خواندن فایل: " + e.getMessage());
+            }
+
+            return pages;
+        }
+
+
 }
