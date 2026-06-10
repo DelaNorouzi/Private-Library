@@ -89,6 +89,24 @@ public class FileManager  {
 
             return pages;
         }
+        public static int countLines(String filePath) {
+        File file = new File(filePath);
+        if (!file.exists()) {
+            return 0;
+        }
+        int totalLines =0;
+        try(BufferedReader br = new BufferedReader(new FileReader(file))) {
+            while (br.readLine()!= null){
+                totalLines++;
+            }
+        }catch (IOException e ){
+            System.err.println("خطا در محاسبه تعداد خطوط فایل: " + e.getMessage());
+
+        }
+        return totalLines;
+
+    }
+
 
 
 }
