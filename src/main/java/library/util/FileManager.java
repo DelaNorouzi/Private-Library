@@ -1,7 +1,6 @@
 package main.java.library.util;
 
-import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -37,5 +36,23 @@ public class FileManager  {
         }
 
         return books;
+    }
+    public static void saveBooksToCSV(List<Book> books){
+        try (BufferedWriter bw  = new BufferedWriter(new FileWriter(BOOK_LIST_CSV))){
+            bw.write("Title,Author,Publisher,Publication Year,Path");
+            bw.newLine();
+
+            String line = String.format("%s,%s,%s,%d,%s",
+                    book.gettitle(),
+                    book.getAuthor(),
+                    book.getPublisher(),
+                    book.getYear(),
+                    book.getPath()
+            );
+            bw.write(line);
+            bw.newLine();
+        } catch (IOException e ){
+            System.err.println("eror "+e.getMessage());
+        }
     }
 }
