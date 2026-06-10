@@ -106,6 +106,15 @@ public class FileManager  {
         return totalLines;
 
     }
+    public static void writeBookText(String filePath, String content){
+        File file = new File(filePath);
+        try(BufferedWriter br = new BufferedWriter(new FileWriter(filePath,false))) {
+            br.write(content);
+        }catch (IOException e ){
+            System.err.println("خطا در نوشتن محتوا در فایل: " + e.getMessage());
+        }
+
+    }
 
 
 
