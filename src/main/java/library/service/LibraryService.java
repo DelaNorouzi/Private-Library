@@ -44,7 +44,7 @@ public class LibraryService {
             throw e;
         }
     }
-    public int countLines(Book book){
+    public static int countLines(Book book){
         String filePath = book.getTextFilePath();
         return FileManager.countLines(filePath);
     }
