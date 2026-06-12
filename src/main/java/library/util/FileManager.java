@@ -9,7 +9,7 @@ import java.util.List;
 
 public class FileManager {
     public static final String BOOKS_TEXT_DIR = "data/books_text/";
-    public static final String BOOK_LIST_CSV = "data/BookList.txt";
+    private static final String BOOK_LIST_CSV = "data/BookList.txt";
 
     public static List<Book> loadBooksFromCSV() {
         List<Book> books = new ArrayList<>();
