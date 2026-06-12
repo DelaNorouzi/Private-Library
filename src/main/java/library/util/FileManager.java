@@ -32,6 +32,19 @@ public class FileManager {
         }
         return books;
     }
+    public static void saveBooksToCSV(List<Book> books) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(BOOK_LIST_CSV))) {
+            bw.write("title,author,publisher,year,file");
+            bw.newLine();
+            for (Book b : books) {
+                bw.write(b.getTitle() + "," + b.getAuthor() + "," + b.getPublisher() + ","
+                        + b.getPublicationYear() + "," + b.getTextFilePath());
+                bw.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving books: " + e.getMessage());
+        }
+    }
     public static List<String> readBookPages(String filePath, int linesPerPage) {
         List<String> pages = new ArrayList<>();
         File file = new File(filePath);
