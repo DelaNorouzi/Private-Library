@@ -14,6 +14,10 @@ public class LibraryService {
         this.books = FileManager.loadBooksFromCSV();
         FileManager.saveBooksToCSV(this.books);
     }
+    git checkout main
+    git pull origin main
+    git merge feature-book-content
+    git push origin main
 
     public List<Book> getAllBooks() {
         return books;
