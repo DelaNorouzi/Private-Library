@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FileManager {
-    public static final String BOOKS_TEXT_DIR = "data/books_text/Files/";
-    public static final String BOOK_LIST_CSV = "data/BookList.txt";
+    public static final String BOOKS_TEXT_DIR = "data/books_text";
+    public static final String BOOK_LIST_CSV = "data/Book_List.txt";
 
     public static List<Book> loadBooksFromCSV() {
         File file = new File(BOOK_LIST_CSV);
