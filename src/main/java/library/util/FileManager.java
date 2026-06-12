@@ -51,30 +51,45 @@ public class FileManager {
     }
     public static List<String> readBookPages(String filePath, int linesPerPage) {
         List<String> pages = new ArrayList<>();
+
         File file = new File(filePath);
+
+        if (!file.isAbsolute() && !file.exists()) {
+            file = new File(BOOKS_TEXT_DIR + filePath);
+        }
+
         if (!file.exists()) {
-            pages.add("File not found: " + filePath);
+            pages.add("File not found: " + file.getAbsolutePath());
             return pages;
         }
+
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             StringBuilder page = new StringBuilder();
             String line;
             int count = 0;
+
             while ((line = br.readLine()) != null) {
                 page.append(line).append("\n");
                 count++;
+
                 if (count == linesPerPage) {
                     pages.add(page.toString());
                     page = new StringBuilder();
                     count = 0;
                 }
             }
-            if (page.length() > 0) pages.add(page.toString());
+
+            if (page.length() > 0) {
+                pages.add(page.toString());
+            }
+
         } catch (IOException e) {
             pages.add("Error reading file: " + e.getMessage());
         }
+
         return pages;
     }
+
 
     public static int countLines(String filePath) {
         File file = new File(filePath);
