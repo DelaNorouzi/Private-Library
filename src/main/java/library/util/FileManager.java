@@ -3,17 +3,15 @@ import main.java.library.model.Book;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
 
 public class FileManager {
-    public static final String BOOKS_TEXT_DIR = "data/books_text/";
-    private static final String BOOK_LIST_CSV = "data/BookList.txt";
+    public static final String BOOKS_TEXT_DIR = "data/books_text/Files/";
+    public static final String BOOK_LIST_CSV = "data/BookList.txt";
 
     public static List<Book> loadBooksFromCSV() {
-        List<Book> books = new ArrayList<>();
         File file = new File(BOOK_LIST_CSV);
+        System.out.println("Looking for file at: " + file.getAbsolutePath());
+        List<Book> books = new ArrayList<>();
         if (!file.exists()) return books;
 
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
@@ -81,9 +79,12 @@ public class FileManager {
     public static int countLines(String filePath) {
         File file = new File(filePath);
         if (!file.exists()) return 0;
+
         int count = 0;
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            while (br.readLine() != null) count++;
+            while (br.readLine() != null) {
+                count++;
+            }
         } catch (IOException e) {
             System.out.println("Error counting lines: " + e.getMessage());
         }

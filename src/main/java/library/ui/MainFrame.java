@@ -14,12 +14,12 @@ public class MainFrame extends JFrame {
     private JPanel menuPanel;
     private JPanel readerPanel;
     private Book selectedBook;
-    
+
     private JTextField titleField;
     private JTextField authorField;
     private JTextField publisherField;
     private JTextField yearField;
-    
+
     private JTextArea pageArea;
     private List<String> pages;
     private int currentPage;
@@ -29,7 +29,7 @@ public class MainFrame extends JFrame {
         setTitle("Personal Library System");
         setSize(800, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        
+
         createBooksPanel();
         add(booksPanel);
         setVisible(true);
@@ -40,37 +40,39 @@ public class MainFrame extends JFrame {
         booksPanel.setLayout(new FlowLayout());
 
         List<Book> books = service.getAllBooks();
-
         for (Book book : books) {
             JButton bookBtn = new JButton(book.getTitle());
             bookBtn.addActionListener(e -> {
-                selectedBook = book;
-                showBookMenu();
+                System.out.println("Clicked on: " + book.getTitle());
+                try {
+                    selectedBook = book;
+                    showBookMenu();
+                } catch (Exception ex) {
+                    System.err.println("Error showing book menu!");
+                    ex.printStackTrace();
+                }
             });
             booksPanel.add(bookBtn);
         }
 
         JButton refreshBtn = new JButton("Refresh");
         refreshBtn.addActionListener(e -> {
-            getContentPane().removeAll();
+            // ساخت مجدد پنل کتاب‌ها
             createBooksPanel();
-            add(booksPanel);
-            revalidate();
-            repaint();
+            // استفاده از این متد برای جایگزینی اصولی پنل جدید در صفحه اصلی
+            switchPanel(booksPanel);
         });
-
         booksPanel.add(refreshBtn);
     }
 
-
     private void showBookMenu() {
         menuPanel = new JPanel(new GridLayout(6, 2));
-        
+
         titleField = new JTextField(selectedBook.getTitle());
         authorField = new JTextField(selectedBook.getAuthor());
         publisherField = new JTextField(selectedBook.getPublisher());
         yearField = new JTextField(String.valueOf(selectedBook.getPublicationYear()));
-        
+
         menuPanel.add(new JLabel("Title:"));
         menuPanel.add(titleField);
         menuPanel.add(new JLabel("Author:"));
@@ -79,109 +81,111 @@ public class MainFrame extends JFrame {
         menuPanel.add(publisherField);
         menuPanel.add(new JLabel("Year:"));
         menuPanel.add(yearField);
-        
+
         int lines = service.countLines(selectedBook);
         menuPanel.add(new JLabel("Total Lines:"));
         menuPanel.add(new JLabel(String.valueOf(lines)));
-        
+
         JButton saveMetaBtn = new JButton("Save Metadata");
         saveMetaBtn.addActionListener(e -> {
             try {
-                service.editBookMetadata(selectedBook.getId(), titleField.getText(), authorField.getText(), 
+                service.editBookMetadata(selectedBook.getId(), titleField.getText(), authorField.getText(),
                         publisherField.getText(), Integer.parseInt(yearField.getText()));
                 JOptionPane.showMessageDialog(this, "Metadata saved successfully.");
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Invalid year format.");
             }
         });
-        
+
         JButton readBtn = new JButton("Read Book");
         readBtn.addActionListener(e -> openBook(false));
-        
+
         JButton editBtn = new JButton("Edit Book");
         editBtn.addActionListener(e -> openBook(true));
 
         JButton backBtn = new JButton("Back");
-        backBtn.addActionListener(e -> {
-            getContentPane().removeAll();
-            createBooksPanel();
-            revalidate();
-            repaint();
-        });
+        backBtn.addActionListener(e -> switchPanel(booksPanel));
 
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(saveMetaBtn);
         buttonPanel.add(readBtn);
         buttonPanel.add(editBtn);
         buttonPanel.add(backBtn);
-        
+
         JPanel container = new JPanel(new BorderLayout());
         container.add(menuPanel, BorderLayout.CENTER);
         container.add(buttonPanel, BorderLayout.SOUTH);
 
-        setContentPane(container);
-        revalidate();
-        repaint();    }
-    private void openBook(boolean editable) {
-        pages = service.getBookPages(selectedBook, 50);
-        currentPage = 0;
+        switchPanel(container);
+    }
 
+    private void openBook(boolean editable) {
         readerPanel = new JPanel(new BorderLayout());
 
+        pages = service.getBookPages(selectedBook, 20); // Using 20 lines per page as an example
+        currentPage = 0;
+
         pageArea = new JTextArea();
+        pageArea.setEditable(editable);
         pageArea.setLineWrap(true);
         pageArea.setWrapStyleWord(true);
-        pageArea.setEditable(editable);
-        if (!pages.isEmpty()) pageArea.setText(pages.get(currentPage));
+
+        if (!pages.isEmpty()) {
+            pageArea.setText(pages.get(currentPage));
+        }
 
         JPanel navPanel = new JPanel();
         JButton prevBtn = new JButton("<");
-        JButton nextBtn = new JButton(">");
-
         prevBtn.addActionListener(e -> {
             if (currentPage > 0) {
-                if (editable) pages.set(currentPage, pageArea.getText());
+                // If editing, save current page text back to the list before turning
+                if(editable && !pages.isEmpty()) pages.set(currentPage, pageArea.getText());
                 currentPage--;
-                pageArea.setText(pages.get(currentPage));}
+                pageArea.setText(pages.get(currentPage));
+            }
         });
+
+        JButton nextBtn = new JButton(">");
         nextBtn.addActionListener(e -> {
             if (currentPage < pages.size() - 1) {
-                if (editable) pages.set(currentPage, pageArea.getText());
+                if(editable && !pages.isEmpty()) pages.set(currentPage, pageArea.getText());
                 currentPage++;
                 pageArea.setText(pages.get(currentPage));
             }
         });
 
+        JButton backBtn = new JButton("Back");
+        backBtn.addActionListener(e -> showBookMenu());
+
         navPanel.add(prevBtn);
         navPanel.add(nextBtn);
+        navPanel.add(backBtn);
 
         if (editable) {
             JButton applyBtn = new JButton("Apply");
             applyBtn.addActionListener(e -> {
-                pages.set(currentPage, pageArea.getText());
-                StringBuilder fullText = new StringBuilder();
-                for (String p : pages) fullText.append(p);
+                if(!pages.isEmpty()) pages.set(currentPage, pageArea.getText());
+                String fullContent = String.join("", pages);
                 try {
-                    boolean ok = service.editBookContent(selectedBook.getId(), fullText.toString());
-                    JOptionPane.showMessageDialog(this, ok ? "Content saved." : "Book not found.");
+                    service.editBookContent(selectedBook.getId(), fullContent);
+                    JOptionPane.showMessageDialog(this, "Content updated successfully!");
                 } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(this, "Error saving: " + ex.getMessage());
+                    JOptionPane.showMessageDialog(this, "Error saving content.");
                 }
             });
             navPanel.add(applyBtn);
         }
 
-        JButton backBtn = new JButton("Back");
-        backBtn.addActionListener(e -> showBookMenu());
-        navPanel.add(backBtn);
-
         readerPanel.add(new JScrollPane(pageArea), BorderLayout.CENTER);
         readerPanel.add(navPanel, BorderLayout.SOUTH);
 
-        setContentPane(readerPanel);
+        switchPanel(readerPanel);
+    }
+
+    private void switchPanel(JPanel panel) {
+        getContentPane().removeAll();
+        add(panel);
         revalidate();
         repaint();
     }
-
-
 }
