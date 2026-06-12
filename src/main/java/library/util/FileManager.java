@@ -55,7 +55,7 @@ public class FileManager {
         File file = new File(filePath);
 
         if (!file.isAbsolute() && !file.exists()) {
-            file = new File(BOOKS_TEXT_DIR + filePath);
+            file = new File(BOOKS_TEXT_DIR +"/"+ filePath);
         }
 
         if (!file.exists()) {
@@ -107,6 +107,7 @@ public class FileManager {
     }
 
     public static void writeBookText(String filePath, String content) throws IOException {
+        File file = new File(BOOKS_TEXT_DIR,filePath);
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(filePath))) {
             bw.write(content);
         }
