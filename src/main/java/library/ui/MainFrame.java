@@ -96,9 +96,14 @@ public class MainFrame extends JFrame {
         
         JButton editBtn = new JButton("Edit Book");
         editBtn.addActionListener(e -> openBook(true));
-        
+
         JButton backBtn = new JButton("Back");
-        backBtn.addActionListener(e -> switchPanel(booksPanel));
+        backBtn.addActionListener(e -> {
+            getContentPane().removeAll();
+            createBooksPanel();
+            revalidate();
+            repaint();
+        });
 
         JPanel buttonPanel = new JPanel();
         buttonPanel.add(saveMetaBtn);
@@ -109,8 +114,69 @@ public class MainFrame extends JFrame {
         JPanel container = new JPanel(new BorderLayout());
         container.add(menuPanel, BorderLayout.CENTER);
         container.add(buttonPanel, BorderLayout.SOUTH);
-        
-        switchPanel(container);
+
+        setContentPane(new JScrollPane(menuPanel));
+        revalidate();
+        repaint();    }
+    private void openBook(boolean editable) {
+        pages = service.getBookPages(selectedBook, 50);
+        currentPage = 0;
+
+        readerPanel = new JPanel(new BorderLayout());
+
+        pageArea = new JTextArea();
+        pageArea.setLineWrap(true);
+        pageArea.setWrapStyleWord(true);
+        pageArea.setEditable(editable);
+        if (!pages.isEmpty()) pageArea.setText(pages.get(currentPage));
+
+        JPanel navPanel = new JPanel();
+        JButton prevBtn = new JButton("<");
+        JButton nextBtn = new JButton(">");
+
+        prevBtn.addActionListener(e -> {
+            if (currentPage > 0) {
+                if (editable) pages.set(currentPage, pageArea.getText());
+                currentPage--;
+                pageArea.setText(pages.get(currentPage));}
+        });
+        nextBtn.addActionListener(e -> {
+            if (currentPage < pages.size() - 1) {
+                if (editable) pages.set(currentPage, pageArea.getText());
+                currentPage++;
+                pageArea.setText(pages.get(currentPage));
+            }
+        });
+
+        navPanel.add(prevBtn);
+        navPanel.add(nextBtn);
+
+        if (editable) {
+            JButton applyBtn = new JButton("Apply");
+            applyBtn.addActionListener(e -> {
+                pages.set(currentPage, pageArea.getText());
+                StringBuilder fullText = new StringBuilder();
+                for (String p : pages) fullText.append(p);
+                try {
+                    boolean ok = service.editBookContent(selectedBook.getId(), fullText.toString());
+                    JOptionPane.showMessageDialog(this, ok ? "Content saved." : "Book not found.");
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(this, "Error saving: " + ex.getMessage());
+                }
+            });
+            navPanel.add(applyBtn);
+        }
+
+        JButton backBtn = new JButton("Back");
+        backBtn.addActionListener(e -> showBookMenu());
+        navPanel.add(backBtn);
+
+        readerPanel.add(new JScrollPane(pageArea), BorderLayout.CENTER);
+        readerPanel.add(navPanel, BorderLayout.SOUTH);
+
+        setContentPane(readerPanel);
+        revalidate();
+        repaint();
     }
 
 

@@ -14,10 +14,6 @@ public class LibraryService {
         this.books = FileManager.loadBooksFromCSV();
         FileManager.saveBooksToCSV(this.books);
     }
-    git checkout main
-    git pull origin main
-    git merge feature-book-content
-    git push origin main
 
     public List<Book> getAllBooks() {
         return books;
@@ -43,5 +39,25 @@ public class LibraryService {
             return true;
         }
         return false;
+    }
+    public List<String> getBookPages(Book book, int linesPerPage) {
+        return FileManager.readBookPages(book.getTextFilePath(), linesPerPage);
+    }
+
+    public String readFullText(int bookId) {
+        return findBookById(bookId)
+                .map(b -> FileManager.readFullText(b.getTextFilePath()))
+                .orElse("");
+    }
+
+    public boolean editBookContent(int bookId, String newContent) throws IOException {
+        Optional<Book> opt = findBookById(bookId);
+        if (opt.isEmpty()) return false;
+        FileManager.writeBookText(opt.get().getTextFilePath(), newContent);
+        return true;
+    }
+
+    public int countLines(Book book) {
+        return FileManager.countLines(book.getTextFilePath());
     }
 }
