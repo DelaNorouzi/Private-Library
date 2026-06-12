@@ -3,6 +3,9 @@ import main.java.library.model.Book;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FileManager {
     public static final String BOOKS_TEXT_DIR = "data/books_text/";
@@ -10,28 +13,36 @@ public class FileManager {
 
     public static List<Book> loadBooksFromCSV() {
         List<Book> books = new ArrayList<>();
-        File file = new File(BOOK_LIST_CSV);
-        if (!file.exists()) return books;
+        File file = new File("books.csv");
+
+        if (!file.exists()) {
+            System.out.println("books.csv not found!");
+            return books;
+        }
 
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
             String line;
-            boolean isFirstLine = true;
-            int idCounter = 1;
             while ((line = br.readLine()) != null) {
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
                 String[] parts = line.split(",");
-                if (parts.length >= 5) {
-                    books.add(new Book(idCounter++, parts[0].trim(), parts[4].trim(), parts[1].trim(), parts[2].trim(), Integer.parseInt(parts[3].trim())));
+
+                if (parts.length == 6) {
+                    int id = Integer.parseInt(parts[0].trim());
+                    String title = parts[1].trim();
+                    String path = parts[2].trim();
+                    String author = parts[3].trim();
+                    String publisher = parts[4].trim();
+                    int year = Integer.parseInt(parts[5].trim());
+
+                    books.add(new Book(id, title, path, author, publisher, year));
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error loading books: " + e.getMessage());
+            e.printStackTrace();
         }
+
         return books;
     }
+
     public static void saveBooksToCSV(List<Book> books) {
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(BOOK_LIST_CSV))) {
             bw.write("title,author,publisher,year,file");

@@ -38,8 +38,9 @@ public class MainFrame extends JFrame {
     private void createBooksPanel() {
         booksPanel = new JPanel();
         booksPanel.setLayout(new FlowLayout());
-        
+
         List<Book> books = service.getAllBooks();
+
         for (Book book : books) {
             JButton bookBtn = new JButton(book.getTitle());
             bookBtn.addActionListener(e -> {
@@ -48,16 +49,19 @@ public class MainFrame extends JFrame {
             });
             booksPanel.add(bookBtn);
         }
-        
+
         JButton refreshBtn = new JButton("Refresh");
         refreshBtn.addActionListener(e -> {
-            booksPanel.removeAll();
+            getContentPane().removeAll();
             createBooksPanel();
-            booksPanel.revalidate();
-            booksPanel.repaint();
+            add(booksPanel);
+            revalidate();
+            repaint();
         });
+
         booksPanel.add(refreshBtn);
     }
+
 
     private void showBookMenu() {
         menuPanel = new JPanel(new GridLayout(6, 2));
@@ -115,7 +119,7 @@ public class MainFrame extends JFrame {
         container.add(menuPanel, BorderLayout.CENTER);
         container.add(buttonPanel, BorderLayout.SOUTH);
 
-        setContentPane(new JScrollPane(menuPanel));
+        setContentPane(container);
         revalidate();
         repaint();    }
     private void openBook(boolean editable) {

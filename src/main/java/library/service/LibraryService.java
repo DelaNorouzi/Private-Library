@@ -2,6 +2,7 @@ package main.java.library.service;
 
 import main.java.library.model.Book;
 import main.java.library.util.FileManager;
+import java.util.ArrayList;
 
 import java.io.IOException;
 import java.util.List;
@@ -12,7 +13,11 @@ public class LibraryService {
 
     public LibraryService() {
         this.books = FileManager.loadBooksFromCSV();
-        FileManager.saveBooksToCSV(this.books);
+        if (this.books == null) {
+            this.books = new ArrayList<>();
+        }
+
+        System.out.println("Books loaded: " + this.books.size());
     }
 
     public List<Book> getAllBooks() {
